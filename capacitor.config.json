@@ -1,0 +1,9 @@
+{
+  "appId": "com.streammax.tv",
+  "appName": "Stream Max",
+  "webDir": "www",
+  "backgroundColor": "#f4ebdd",
+  "server": { "androidScheme": "http", "cleartext": true },
+  "android": { "allowMixedContent": true },
+  "plugins": { "CapacitorHttp": { "enabled": true } }
+}
