@@ -107,8 +107,49 @@ function favCnt(t){const b=document.querySelector('#cl [data-i="fav"] small');if
 function fk(i){const b=[...document.querySelectorAll('[data-a="set"]')].find(x=>x.dataset.i===i);b&&b.focus()}
 function favT(t,id){const a=F[t],i=a.indexOf(id);i>=0?a.splice(i,1):a.unshift(id);sf();return i<0}
 function playLive(x){const id=idOf('live',x);S.cur=id;S.cx=x;H.live=[id,...H.live.filter(i=>i!==id)].slice(0,50);sh();document.querySelectorAll('.ch').forEach(b=>b.classList.remove('on'));const i=S.R.indexOf(x),b=document.querySelector(`.ch[data-i="${i}"]`);b&&b.classList.add('on');$('#ln').textContent=x.name;$('#la').innerHTML=`<button class="btn" data-a="lfav">${F.live.includes(id)?'Remover favorito':'Favoritar'}</button><button class="btn" data-a="lfull">Tela cheia</button>`;attach($('#lv'),U('live',id,'m3u8'),$('#lerr'))}
-function showP(){const p=P,b=$('#pb');if($('#pl').hidden)S.lf=document.activeElement;$('#pl').hidden=false;const live=p.t==='live';b.innerHTML=`<button data-a="pback">← Voltar</button><div id="pt2">${E(p.title)}</div>`+(live?`<button data-a="pprev">Anterior</button><button data-a="pnext">Próximo</button><button data-a="pfav">${F.live.includes(p.id)?'Remover favorito':'Favoritar'}</button>`:`<button data-a="pfav">${F[p.t].includes(p.fid)?'Remover favorito':'Favoritar'}</button><button data-a="pfit" data-i="contain" class="${p.fit==='contain'?'on':''}">Original</button><button data-a="pfit" data-i="cover" class="${p.fit==='cover'?'on':''}">Preencher</button>`);const
- v=$('#pv');v.style.objectFit=p.fit||'contain';v.focus();v.onloadedmetadata=()=>{const s=PG[p.key];if(!live&&s>10&&s<v.duration-30)v.currentTime=s};v.ontimeupdate=()=>{if(!live&&Date.now()-lastSave>8000){lastSave=Date.now();PG[p.key]=v.currentTime;sv('sm_p',PG)}};v.onended=()=>{if(!live){delete PG[p.key];sv('sm_p',PG);if(p.eps&&p.ix<p.eps.length-1)openEp(p.eps,p.ix+1,p);else closeP()}};attach(v,p.url,$('#pe'))}
+function showP(){
+  const p=P,b=$('#pb');
+  if($('#pl').hidden)S.lf=document.activeElement;
+  $('#pl').hidden=false;
+  const live=p.t==='live';
+  b.innerHTML=`<button data-a="pback">← Voltar</button><div id="pt2">${E(p.title)}</div>`+(live
+    ? `<button data-a="pprev">Anterior</button><button data-a="pnext">Próximo</button><button data-a="pfav">${F.live.includes(p.id)?'Remover favorito':'Favoritar'}</button>`
+    : `<button data-a="pfav">${F[p.t].includes(p.fid)?'Remover favorito':'Favoritar'}</button><button data-a="pfit" data-i="contain" class="${p.fit==='contain'?'on':''}">Original</button><button data-a="pfit" data-i="cover" class="${p.fit==='cover'?'on':''}">Preencher</button>`);
+  const v=$('#pv');
+  v.style.objectFit=p.fit||'contain';
+  v.focus();
+
+  clearTimeout(barTimer);
+  barTimer=setTimeout(()=>b.classList.add('hide'),3000);
+
+  $('#pl').onmousemove=()=>{
+    b.classList.remove('hide');
+    clearTimeout(barTimer);
+    barTimer=setTimeout(()=>b.classList.add('hide'),3000);
+  };
+
+  v.onloadedmetadata=()=>{
+    const s=PG[p.key];
+    if(!live&&s>10&&s<v.duration-30)v.currentTime=s;
+  };
+  v.ontimeupdate=()=>{
+    if(!live&&Date.now()-lastSave>8000){
+      lastSave=Date.now();
+      PG[p.key]=v.currentTime;
+      sv('sm_p',PG);
+    }
+  };
+  v.onended=()=>{
+    if(!live){
+      delete PG[p.key];
+      sv('sm_p',PG);
+      if(p.eps&&p.ix<p.eps.length-1)openEp(p.eps,p.ix+1,p);
+      else closeP();
+    }
+  };
+  attach(v,p.url,$('#pe'));
+}
+
 function openP(o){const v=$('#pv');if(S.v==='live'){const lv=$('#lv');lv&&lv.pause()}P=o;showP()}
 function closeP(){const v=$('#pv');if(P&&P.t!=='live'&&v.currentTime>10){PG[P.key]=v.currentTime;sv('sm_p',PG)}v.pause();if(hls){hls.destroy();hls=null}v.removeAttribute('src');v.load();$('#pl').hidden=true;P=null;if(S.v==='live'&&S.cx&&$('#lv')){playLive(S.cx);const b=document.querySelector('.ch.on');b&&b.focus()}else if(S.lf&&document.contains(S.lf))S.lf.focus()}
 function openEp(eps,ix,old){const e=eps[ix];P={t:'ser',eps,ix,key:'e'+e.id,fid:old.fid,sid:old.sid,title:old.name+' · '+e.title,name:old.name,url:U('series',e.id,e.container_extension||'mp4'),fit:'contain'};H.ser=[old.fid,...H.ser.filter(i=>i!==old.fid)].slice(0,50);sh();showP()}
